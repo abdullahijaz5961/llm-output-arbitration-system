@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Factual error",
+    "prompt": "What is the capital of Australia and why is it important?",
+    "output": "The capital of Australia is Sydney. It is important because it hosts the federal parliament.",
+    "context": null
+  },
+  {
+    "name": "Logical flaw",
+    "prompt": "Evaluate whether the conclusion follows from the premises.",
+    "output": "All cats are animals. Some animals are dogs. Therefore all cats are dogs.",
+    "context": null
+  },
+  {
+    "name": "Incomplete response",
+    "prompt": "Compare REST and GraphQL, list two benefits of each, then recommend one for a small internal dashboard.",
+    "output": "REST uses HTTP endpoints and is widely used.",
+    "context": null
+  },
+  {
+    "name": "Clean response",
+    "prompt": "Explain why HTTPS is preferred over HTTP for login forms.",
+    "output": "HTTPS encrypts traffic between the browser and server, which protects credentials from passive network interception. It also authenticates the server through certificates and helps prevent tampering in transit. Login forms should therefore use HTTPS for the page load and submission, alongside secure cookies and normal application security controls.",
+    "context": null
+  }
+]

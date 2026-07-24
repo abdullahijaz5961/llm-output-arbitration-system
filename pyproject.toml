@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-output-arbitration-system"
+version = "1.0.0"
+description = "Multi-agent accuracy, logic, and completeness arbitration for LLM outputs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Muhammad Abdullah"}]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32,<1",
+  "pydantic>=2.8,<3",
+  "httpx>=0.27,<1",
+  "langgraph>=0.2,<2",
+  "instructor>=1.7,<2",
+  "openai>=1.70,<3",
+  "anthropic>=0.45,<2",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.40,<2", "pandas>=2.2,<3"]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.9"]
+
+[project.scripts]
+arbitrator = "arbitrator.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"

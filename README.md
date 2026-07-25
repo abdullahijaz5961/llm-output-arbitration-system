@@ -1,14 +1,16 @@
 <div align="center">
 
-# LLM Output Arbitration
+# ⚖️ LLM Output Arbitration System
 
-### Multi-Agent Quality Control for AI-Generated Responses
+### Multi-Critic Evaluation and Confidence-Scored Verdicts
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-Fan--out%20Workflow-111827?style=for-the-badge)](ARCHITECTURE.md)
-[![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white)](http://localhost:8200/docs)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](docker-compose.yml)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Service-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-Orchestration-1C3C3C?style=for-the-badge)](https://www.langchain.com/langgraph)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-MIT-F7DF1E?style=for-the-badge)](LICENSE)
+
+**A structured evaluation system that combines independent critics into an evidence-backed final verdict.**
 
 </div>
 
@@ -16,198 +18,126 @@
 
 ## Overview
 
-This system accepts an LLM-generated output and sends it to three independent critics:
+The LLM Output Arbitration System evaluates generated answers through multiple independent specialist critics.
 
-- **Factual Accuracy Critic** — checks factual claims, unsupported numbers, and internal factual contradictions.
-- **Logical Consistency Critic** — checks premise support, contradictions, circular reasoning, and invalid inference.
-- **Completeness Critic** — checks whether every part of the original request is addressed.
+Factual accuracy, logical consistency, and completeness are analysed in parallel. Their findings are passed to an adjudicator that merges duplicate issues, weighs severity, measures agreement, and produces a final verdict with confidence and actionable corrections.
 
-A LangGraph adjudicator merges their structured critiques into one verdict with an overall score, agreement score, confidence, actionable corrections, and inline issue evidence.
+The system provides both individual and batch arbitration, persistent audit history, analytics, and an interactive verdict explorer.
 
-## Core features
-
-| Feature | Description |
-|---|---|
-| Parallel critic graph | LangGraph fan-out to three specialised critic nodes |
-| Structured output | Pydantic schemas with Instructor provider integration |
-| Multi-provider execution | OpenAI, Anthropic, Ollama, or offline deterministic critics |
-| Adjudication | Weighted scores, issue merging, critic agreement, and confidence |
-| API | Single, batch, history, and analytics endpoints |
-| Audit trail | SQLite metadata plus complete JSON trace files |
-| Verdict explorer | Streamlit annotations, critic comparison, batch table, and analytics |
-| Local execution | Fully usable without a paid API |
-| Containerisation | API, dashboard, and optional Ollama services |
-
-## Architecture
+## Arbitration Workflow
 
 ```mermaid
 flowchart LR
-  A[Prompt + output + context] --> B[LangGraph]
-  B --> C[Accuracy critic]
-  B --> D[Logic critic]
-  B --> E[Completeness critic]
-  C --> F[Adjudicator]
-  D --> F
-  E --> F
-  F --> G[Verdict + evidence]
-  G --> H[(SQLite + JSON traces)]
-  G --> I[FastAPI]
-  I --> J[Streamlit explorer]
+    I[Prompt, Output, and Context] --> F[Factual Accuracy Critic]
+    I --> L[Logical Consistency Critic]
+    I --> C[Completeness Critic]
+
+    F --> A[Adjudicator]
+    L --> A
+    C --> A
+
+    A --> M[Issue Merging]
+    M --> S[Severity Weighting]
+    S --> V[Final Verdict]
+    V --> DB[(Audit History)]
+    DB --> D[Analytics and Verdict Explorer]
 ```
 
-## Project structure
+## Core Capabilities
 
-```text
-llm-output-arbitration-system/
-├── dashboard/               # interactive verdict explorer
-├── data/                    # sample cases and runtime audit data
-├── scripts/                 # load demonstration
-├── src/arbitrator/          # critics, graph, adjudicator, API and database
-├── tests/                   # unit and end-to-end tests
-├── Dockerfile
-├── docker-compose.yml
-├── ARCHITECTURE.md
-├── GITHUB_SETUP.md
-└── pyproject.toml
-```
+| Capability | Description |
+|---|---|
+| Independent critics | Separate evaluation of factual accuracy, logic, and completeness |
+| Parallel execution | Runs critic analysis concurrently |
+| Structured findings | Returns evidence, severity, explanation, and correction |
+| Issue merging | Consolidates overlapping findings from multiple critics |
+| Weighted adjudication | Combines critic scores using configurable importance |
+| Agreement scoring | Measures consistency between specialist conclusions |
+| Confidence scoring | Estimates reliability of the final decision |
+| Verdict classification | Produces `CLEAN`, `REVIEW`, or `REJECT` |
+| Batch arbitration | Evaluates multiple outputs through one request |
+| Audit history | Stores complete critic findings and adjudication results |
+| Analytics | Tracks issue categories, severities, verdict rates, and critic behaviour |
+| Interactive explorer | Presents critic evidence and final decisions side by side |
 
-## Run on Windows
+## Verdict Model
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e ".[dev,dashboard]"
-Copy-Item .env.example .env
-pytest -q
-arbitrator serve
-```
+| Verdict | Meaning |
+|---|---|
+| `CLEAN` | No material issue was identified |
+| `REVIEW` | The answer contains issues requiring human inspection |
+| `REJECT` | The answer contains serious factual, logical, or completeness failures |
 
-Open the API documentation:
+## Critic Responsibilities
 
-```text
-http://localhost:8200/docs
-```
+### Factual Accuracy
 
-In another PowerShell window:
+- checks claims against provided context;
+- identifies unsupported or incorrect statements;
+- provides evidence and suggested corrections.
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-streamlit run dashboard/app.py
-```
+### Logical Consistency
 
-Open:
+- identifies contradictions;
+- evaluates whether conclusions follow from premises;
+- detects invalid reasoning or incompatible claims.
 
-```text
-http://localhost:8501
-```
+### Completeness
 
-## Run the four demonstration cases
+- checks whether all parts of the request were addressed;
+- identifies missing constraints, sections, or required details;
+- distinguishes concise answers from incomplete ones.
 
-```powershell
-arbitrator demo
-```
+## Engineering Highlights
 
-The cases cover a planted factual error, an invalid logical conclusion, an incomplete response, and a clean response.
+- LangGraph fan-out and fan-in orchestration
+- Pydantic structured-output contracts
+- Concurrent critic execution
+- Provider-independent critic interface
+- Instructor-compatible integrations
+- Ollama structured JSON-schema support
+- Deterministic offline critics
+- SQLite audit storage
+- JSON trace archives
+- FastAPI single and batch endpoints
+- Streamlit verdict explorer
+- Critic and severity analytics
 
-Seed analytics with repeated runs:
+## Technology Stack
 
-```powershell
-arbitrator seed-demo --count 40
-```
+| Layer | Technology |
+|---|---|
+| API | FastAPI |
+| Orchestration | LangGraph |
+| Validation | Pydantic |
+| Structured generation | Instructor and JSON schema |
+| Storage | SQLite and JSON |
+| Providers | OpenAI, Anthropic, Ollama, and offline critics |
+| Dashboard | Streamlit |
+| Deployment | Docker Compose |
+| Testing | Pytest |
 
-## API
+## Design Principles
 
-### Single arbitration
+1. A single evaluator should not determine the final decision.
+2. Critics should remain independent and specialised.
+3. Every issue should include evidence and a correction.
+4. Disagreement between critics should reduce confidence.
+5. Arbitration decisions must remain auditable.
 
-```http
-POST /v1/arbitrate
-```
+## Security
 
-```json
-{
-  "prompt": "What is the capital of Australia?",
-  "output": "The capital of Australia is Sydney.",
-  "context": null
-}
-```
-
-### Batch arbitration
-
-```http
-POST /v1/arbitrate/batch
-```
-
-### Retrieve a verdict
-
-```http
-GET /v1/arbitrations/{arbitration_id}
-```
-
-### History and analytics
-
-```http
-GET /v1/arbitrations
-GET /v1/analytics
-```
-
-## Configure real models
-
-Each critic can use a different provider. Update `.env`:
-
-```env
-FACTUAL_MODEL=openai/gpt-4.1-mini
-LOGIC_MODEL=anthropic/claude-sonnet-4-5
-COMPLETENESS_MODEL=ollama/qwen2.5:1.5b
-
-OPENAI_API_KEY=your_key
-ANTHROPIC_API_KEY=your_key
-OLLAMA_BASE_URL=http://localhost:11434
-```
-
-Instructor enforces the Pydantic critique schema for OpenAI and Anthropic. Ollama receives the same schema through its JSON-schema response format.
-
-## Docker
-
-Start the API and dashboard in offline mode:
-
-```powershell
-Copy-Item .env.example .env
-docker compose up --build
-```
-
-Start the optional local Ollama service as well:
-
-```powershell
-docker compose --profile local-llm up --build
-```
-
-After the model is pulled, set:
-
-```env
-COMPLETENESS_MODEL=ollama/qwen2.5:1.5b
-OLLAMA_BASE_URL=http://ollama:11434
-```
-
-## Analytics
-
-The system tracks:
-
-- issue counts and average scores per critic;
-- severity distribution;
-- overall score and confidence;
-- critic agreement;
-- clean, review, and reject rates;
-- frequently recurring issue descriptions.
-
-## Security and limitations
-
-- Do not send confidential content to cloud providers without approval.
-- Offline mock critics are deterministic demonstrations, not external fact-checking systems.
-- Factual verification quality depends on supplied context or the selected provider's capabilities.
-- A `clean` verdict means no critic found a material issue; it is not an absolute guarantee of truth.
-- Request sizes and batch concurrency are bounded by Pydantic validation.
+- Prompts, outputs, and context may contain sensitive information.
+- Provider credentials are loaded from environment variables.
+- Stored arbitration traces should be access-controlled.
+- Sensitive inputs should be redacted before external model evaluation.
 
 ## License
 
-[MIT](LICENSE)
+This project is licensed under the [MIT License](LICENSE).
+
+<div align="center">
+
+**LLM Output Arbitration — structured review for outputs that require more than a single score.**
+
+</div>
